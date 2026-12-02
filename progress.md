@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-02
+
+- Spell swap: an active effect with `spell_swap` crosses spells out and shows the added ones (`js/geez/spell-swap.js`).
+- `sheet.html`, `companion.html`, `gm-companion.html`, `creator.html` moved to Geez3DVtt `sheets/`; here they only forward.
+  Edit the pages there from now on. The old `js/` code is still here, unused by those pages.
+
 ## 2026-11-28
 - `sheet.html` sends its rolls to the Geez3DVTT board (`gmroll/gaia/<character>`), as `companion.html` does.
 - Both pages show a warning when a roll does not reach the board.
