@@ -42,7 +42,7 @@ function spellRecipe(pc, req, opts) {
   const own = entry.custom && entry.to_hit != null && entry.to_hit !== ''; // a custom spell may carry its own attack bonus
   const extra = own ? 0 : bonusFor(pc, 'spell_attack', c.prof + cm);
   const rolls = [], notes = [], out = { label: req.name, kind: 'spell', level, slot, castTime: srd?.casting_time || entry.cast_time, range: srd?.range, duration: srd?.duration || entry.duration, concentration: srd ? !!srd.concentration : !!entry.concentration, rolls, notes };
-  const isAttack = srd ? !!srd.attack_type : own || /^\+\d+$/.test(entry.to_hit || '');
+  const isAttack = srd ? !!srd.attack_type : own || !!entry.attack_type || /^\+\d+$/.test(entry.to_hit || '');
   if (isAttack) rolls.push(roll('Spell attack', own ? [D('1d20'), F(Number(entry.to_hit), 'spell attack bonus')] : [D('1d20'), F(c.prof, 'proficiency'), F(cm, `${NAME[ab]} (casting ability)`), ...(extra ? [F(extra, 'items and effects')] : [])]));
   const saveAb = srd?.dc?.dc_type?.index || entry.save_stat;
   if (saveAb) { out.dc = dc; notes.push(`Targets make a ${NAME[saveAb] || saveAb.toUpperCase()} save against DC ${dc} (8 + ${c.prof} proficiency ${sg(cm)} ${NAME[ab]})${srd?.dc?.dc_success === 'half' ? '; half damage on a success' : ''}.`); }

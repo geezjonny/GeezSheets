@@ -351,6 +351,7 @@ body.embed .state-screen{min-height:60vh}
 // Same Firebase project/config as the VTT (js/rodeo-firebase.js)
 import {concentrationControls} from './js/vttcore.js';
 import { callTitle, callMod, answerCall, EXTRAS, passed, sgn } from './js/rollcall.js';
+import { swappedSpells } from './js/geez/spell-swap.js';
 import { db, ref, get, set, update, remove, push, onValue, runTransaction } from "./js/rodeo-firebase.js";
 const $   = id => document.getElementById(id);
 const GM_KEY = "jonny";
@@ -550,7 +551,7 @@ function buildCard(char) {
       slotRowsHtml += `<div class="slot-level-row"><div class="slot-level-label">${spellLevelLabel(lvl)}</div><div class="slot-pips">${pips}</div></div>`;
     }
 
-    const spells   = sp.spells||[];
+    const spells   = Object.values(swappedSpells(char)||{}).filter(s=>s&&typeof s==='object');
     const cantrips = spells.filter(s=>s.prepared_type==='cantrip'||s.level===0);
     const prepared = spells.filter(s=>s.prepared_type!=='cantrip'&&s.level!==0);
 
@@ -562,7 +563,7 @@ function buildCard(char) {
         ? `<div class="spell-tip"><span class="spell-tip-text">✦ ${esc(s.beginner_tip)}</span></div>` : '';
       const levelTag = (s.level===0||s.prepared_type==='cantrip') ? 'Cantrip' : spellLevelLabel(s.level||1);
       return `<div class="spell-item">
-        <div class="spell-item-top"><span class="spell-name">${esc(s.name)}</span><span class="spell-level-tag">${esc(levelTag)}</span></div>
+        <div class="spell-item-top"><span class="spell-name"${s.disabled_by?' style="text-decoration:line-through;opacity:.6"':''}>${esc(s.name)}</span><span class="spell-level-tag">${esc(s.disabled_by?'Disabled':s.granted_by?`${levelTag} · ${s.granted_by}`:levelTag)}</span></div>
         ${desc?`<div class="spell-desc">${esc(desc)}</div>`:''}
         ${meta}
         ${tipHtml}

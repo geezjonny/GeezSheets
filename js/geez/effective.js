@@ -3,6 +3,7 @@ import { characterStats } from './equipment-modifiers.js';
 import { applyModifiers } from './effects-model.js';
 import { sheetRolls } from './sheet-rolls.js';
 import { ITEM_STATS } from './item-modifiers.js';
+import { swappedSpells } from './spell-swap.js';
 
 export const asList = value => Array.isArray(value) ? value.filter(Boolean)
   : value && typeof value === 'object' ? Object.values(value).filter(v => v && v !== 'array') : [];
@@ -15,7 +16,7 @@ export function effectivePC(raw, reference = {}) {
   if (!raw) return raw;
   const pc = structuredClone(raw);
   pc.attacks = asList(pc.attacks);
-  if (pc.spellcasting) pc.spellcasting.spells = asList(pc.spellcasting.spells);
+  if (pc.spellcasting) pc.spellcasting.spells = asList(swappedSpells(raw));
   let final;
   try { final = characterStats(raw, reference); } catch { return pc; } // a malformed record still renders with its stored numbers
   const delta = ability => abilityMod(final.stats[ability]) - abilityMod(final.base.stats[ability]);

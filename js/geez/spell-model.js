@@ -1,10 +1,11 @@
 import { characterStats } from './equipment-modifiers.js';
 import { buildExpressionRoll } from './dice-roll.js';
+import { swappedSpells } from './spell-swap.js';
 
 const text = value => Array.isArray(value) ? value.join('\n\n') : typeof value === 'string' ? value : '';
 const levelNumber = value => value === '' || value == null ? null : Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 9 ? Number(value) : null;
 export function spellInfo(pc, key, reference = {}) {
-  const spell = Object.hasOwn(pc.spellcasting?.spells || {}, key) && pc.spellcasting.spells[key];
+  const spells = swappedSpells(pc) || {}, spell = Object.hasOwn(spells, key) && spells[key];
   if (!spell || typeof spell.name !== 'string' || !spell.name.trim()) throw new Error('Spell is unavailable.');
   const data = spell.custom ? {} : reference[spell.name.toLowerCase()] || {};
   const level = spell.prepared_type === 'cantrip' ? 0 : levelNumber(spell.level ?? data.level);
@@ -17,7 +18,7 @@ export function spellInfo(pc, key, reference = {}) {
     higherLevel: text(data.higher_level), spell, data };
 }
 export function spellList(pc, reference = {}) {
-  return Object.keys(pc.spellcasting?.spells || {}).flatMap(key => {
+  return Object.keys(swappedSpells(pc) || {}).flatMap(key => {
     try { return [spellInfo(pc, key, reference)]; } catch { return []; }
   });
 }

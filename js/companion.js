@@ -174,7 +174,8 @@ function spellRow(s, where, always) {
   const empty = lvl && !openSlot(pc.spellcasting, lvl);
   const sub = [lvl ? `Level ${lvl}` : 'Cantrip', when === 'bonus' ? 'Bonus action' : when === 'reaction' ? 'Reaction' : when === 'longer' ? s.cast_time || d.casting_time : '', s.concentration || d.concentration ? 'Concentration' : '', s.range || d.range || '', always ? 'Always ready' : ''].filter(Boolean).join(' · ');
   const text = s.custom ? s.desc : d.desc?.length ? d.desc : s.notes;
-  return item({ key: `${where}:s${norm(s.name)}`, title: T(s.name), sub: T(sub), search: s.name,
+  if (s.disabled_by) return item({ key: `${where}:s${norm(s.name)}`, title: `<s style="opacity:.6">${T(s.name)}</s>`, sub: T(`Disabled by ${s.disabled_by}`), search: s.name, body: rules(text) });
+  return item({ key: `${where}:s${norm(s.name)}`, title: T(s.name), sub: T([s.granted_by ? `From ${s.granted_by}` : '', sub].filter(Boolean).join(' · ')), search: s.name,
     body: rules(text) + (s.beginner_tip ? `<p class="tip">${T(s.beginner_tip)}</p>` : ''),
     side: rbtn({ kind: 'spell', name: s.name }, empty ? 'No slot' : 'Cast', empty ? 'quiet' : 'primary', `Cast ${s.name}`) });
 }
@@ -212,8 +213,8 @@ ${g.action.some((x) => x.type === 'spell' && x.spell.level) || g.bonus.some((x) 
 function spellsTab() {
   const ci = castInfo(), all = list(fx.spellcasting?.spells).sort((a, b) => (a.level || 0) - (b.level || 0) || String(a.name).localeCompare(b.name));
   if (!ci && !all.length) return '<p class="empty">This character does not cast spells.</p>';
-  const always = alwaysSet(), shown = all.filter(isPrepared), levels = [...new Set(shown.map((s) => Number(s.level) || 0))];
-  const prepared = shown.filter((s) => s.level && !s.custom && !always.has(norm(s.name))).length;
+  const always = alwaysSet(), shown = all.filter((s) => s.disabled_by || isPrepared(s)), levels = [...new Set(shown.map((s) => Number(s.level) || 0))];
+  const prepared = shown.filter((s) => s.level && !s.custom && !s.granted_by && !always.has(norm(s.name))).length;
   return `${slotsCard()}${ci?.prepared ? `<div class="buttons solo with-help"><button data-act="prepare">Prepare spells (${prepared} of ${ci.limit})</button>${ask('prepare')}</div>` : ''}
 ${shown.length > 8 ? `<input class="search" type="search" placeholder="Find a spell" aria-label="Find a spell" value="${esc(search)}">` : ''}
 ${levels.map((l) => card(l ? `Level ${l}` : 'Cantrips', shown.filter((s) => (Number(s.level) || 0) === l).map((s) => spellRow(s, 'spells', always.has(norm(s.name)))).join(''), '', l ? 'leveled' : 'cantrips')).join('') || '<p class="empty">No spells ready.</p>'}`;

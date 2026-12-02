@@ -20,8 +20,8 @@ export function spellsHTML(pc, reference = {}, editable = false) {
     html += spells.filter(spell => (spell.level === 0) === cantrip).map(spell => {
       const levels = castingLevels(pc, spell.level);
       const unavailable = !editable || !spell.available || spell.level === null || spell.level > 0 && !levels.length;
-      return `<article data-spell-key="${esc(spell.key)}"><div class="spell-name"><strong>${esc(spell.name)}</strong><button type="button" data-spell-use${unavailable ? ' disabled' : ''}>Use</button><button type="button" data-spell-glossary aria-label="${esc(spell.name)} glossary">...</button></div>
-        <small>${esc([spell.level === 0 ? 'Cantrip' : spell.level === null ? 'Level unavailable' : `Level ${spell.level}`, spell.prepared, spell.castingTime].join(' · '))}</small>
+      return `<article data-spell-key="${esc(spell.key)}"><div class="spell-name"><strong${spell.spell.disabled_by ? ' style="text-decoration:line-through;opacity:.6"' : ''}>${esc(spell.name)}</strong><button type="button" data-spell-use${unavailable ? ' disabled' : ''}>Use</button><button type="button" data-spell-glossary aria-label="${esc(spell.name)} glossary">...</button></div>
+        <small>${esc([spell.level === 0 ? 'Cantrip' : spell.level === null ? 'Level unavailable' : `Level ${spell.level}`, spell.spell.disabled_by ? `Disabled by ${spell.spell.disabled_by}` : spell.spell.granted_by ? `From ${spell.spell.granted_by}` : spell.prepared, spell.castingTime].join(' · '))}</small>
         ${spell.level > 0 && editable ? `<label class="sheet-equipment">Cast at level<select data-spell-cast-level aria-label="${esc(spell.name)} spell slot"${levels.length ? '' : ' disabled'}>${levels.length ? levels.map(level => `<option value="${level}">${level} (${spellSlot(pc,level).remaining} left)</option>`).join('') : '<option>No slots remaining</option>'}</select></label>` : ''}</article>`;
     }).join('') || '';
     if (!spells.some(spell => (spell.level === 0) === cantrip)) html += '<small>None recorded.</small>';
