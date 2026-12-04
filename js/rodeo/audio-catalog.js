@@ -1,5 +1,5 @@
-const ROOT = "https://geezjonny.github.io/GeezSheets/audio/";
-const item = (id, name, folder, file) => ({ id, name, src: `${ROOT}${folder}/${file}` });
+const ROOT = "https://geezjonny.github.io/geezradio/";
+const item = (id, name, folder, file) => ({ id, name, src: `${ROOT}${folder === "music" ? "music" : "sounds"}/${file}` });
 
 export const AUDIO_CATALOG = {
   music: [item("avernus", "Avernus", "music", "avernus.mp3")],

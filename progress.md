@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-03
+
+- Audio moved to the GeezRadio repo; `js/vtt/audio-catalog.js` and `js/rodeo/audio-catalog.js` load it from there.
+- Cleanup: 252 MB ship-map zip removed from `tokens/` (it was never in git); `Archive/` folder removed from the PC.
+- Left: sounds not yet played in a browser; local-only branches `gaia`, `finish`, `table`, `scenes`; Rule Buddy still reads `data/`.
+
 ## 2026-12-02
 
 - Spell swap: an active effect with `spell_swap` crosses spells out and shows the added ones (`js/geez/spell-swap.js`).
